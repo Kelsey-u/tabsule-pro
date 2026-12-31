@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tabsule Pro — 纯本地终身买断 | Local-Only Lifetime License</title>
+    <meta
+      name="description"
+      content="Tabsule — 100% local-first Rust + WebAssembly tab & session manager. Free forever core, optional one-time lifetime Pro license verified offline via Ed25519."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f8f7;
+        --surface: #ffffff;
+        --surface-soft: #eef5f4;
+        --border: #dce8e6;
+        --text: #0f172a;
+        --muted: #4b6360;
+        --brand: #0d877c;
+        --brand-dark: #0a6d64;
+        --brand-soft: #ecfdf5;
+        --brand-border: #a7f3d0;
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+        --amber-border: #fde68a;
+        --shadow: 0 12px 36px rgba(7, 20, 20, 0.06);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #071414;
+          --surface: #0d1f1e;
+          --surface-soft: #102624;
+          --border: #183533;
+          --text: #edf7f6;
+          --muted: #93b0ad;
+          --brand: #2dd4bf;
+          --brand-dark: #14b8a6;
+          --brand-soft: rgba(13, 148, 136, 0.16);
+          --brand-border: rgba(45, 212, 191, 0.35);
+          --amber: #fbbf24;
+          --amber-soft: rgba(217, 119, 6, 0.16);
+          --amber-border: rgba(251, 191, 36, 0.35);
+          --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", Inter, system-ui, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--brand);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+
+      /* Top bar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0 24px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand svg {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        background: var(--surface);
+      }
+
+      .lang-switch button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+
+      .lang-switch button.active {
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+
+      /* Hero */
+      .hero {
+        text-align: center;
+        padding: 36px 24px 32px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1px solid var(--amber-border);
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(26px, 4.5vw, 38px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 auto 22px;
+        max-width: 640px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .trust-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--brand);
+        margin-bottom: 24px;
+      }
+
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 26px;
+        border-radius: 12px;
+        background: #0f766e;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(15, 118, 110, 0.25);
+        transition: transform 0.12s ease, background 0.15s ease;
+      }
+
+      .cta-btn:hover {
+        background: #0d9488;
+        text-decoration: none;
+        transform: translateY(-1px);
+      }
+
+      /* Pricing / Comparison */
+      .section {
+        margin-top: 28px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .section h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        letter-spacing: -0.015em;
+      }
+
+      .section .lead {
+        margin: 0 0 20px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      @media (max-width: 680px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .plan {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        background: var(--surface-soft);
+      }
+
+      .plan.pro {
+        background: var(--surface);
+        border: 2px solid #0d9488;
+      }
+
+      .plan-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .badge-pro {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--amber-soft);
+        color: var(--amber);
+        border: 1px solid var(--amber-border);
+      }
+
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 8px 0 14px;
+      }
+
+      .price strong {
+        font-size: 32px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+
+      .price .strike {
+        font-size: 14px;
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+
+      .price .note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .plan ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        font-size: 13.5px;
+      }
+
+      .plan li {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+      }
+
+      .check {
+        color: var(--brand);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      /* Payment section */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      @media (max-width: 680px) {
+        .steps {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .step {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        background: var(--surface-soft);
+        font-size: 13.5px;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: #0f766e;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .qr-grid {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .qr-card {
+        width: 100%;
+        max-width: 300px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        background: var(--surface-soft);
+      }
+
+      .qr-card img {
+        width: 220px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 12px;
+        background: #fff;
+        padding: 6px;
+        display: block;
+        margin: 10px auto 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      }
+
+      .qr-placeholder {
+        width: 196px;
+        height: 196px;
+        margin: 10px auto 8px;
+        border-radius: 12px;
+        border: 1px dashed var(--border);
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .contact-box {
+        border-radius: 14px;
+        padding: 16px 18px;
+        background: var(--brand-soft);
+        border: 1px solid var(--brand-border);
+        font-size: 13.5px;
+      }
+
+      .contact-box code {
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12.5px;
+      }
+
+      /* FAQ / Policies */
+      details {
+        border-top: 1px solid var(--border);
+        padding: 12px 0;
+      }
+
+      details:first-of-type {
+        border-top: 0;
+        padding-top: 4px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        list-style: none;
+      }
+
+      summary::-webkit-details-marker {
+        display: none;
+      }
+
+      summary::before {
+        content: "+ ";
+        color: var(--brand);
+        font-weight: 700;
+      }
+
+      details[open] summary::before {
+        content: "− ";
+      }
+
+      details p {
+        margin: 8px 0 2px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+
+      footer {
+        margin-top: 32px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 18px;
+        margin-bottom: 8px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="tb-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0F8B80" />
+                <stop offset="100%" stop-color="#0A766D" />
+              </linearGradient>
+              <linearGradient id="tb-mint" x1="64" y1="56" x2="64" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#69F0DA" />
+                <stop offset="100%" stop-color="#53E3CB" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#tb-bg)" />
+            <path d="M37 48 A27 27 0 0 1 91 48 V62.5 H82.2 L78.2 53.5 H49.8 L45.8 62.5 H37 Z" fill="#FFFFFF" />
+            <path d="M37 66.8 H47.6 L51.6 57.8 H76.4 L80.4 66.8 H91 V80 A27 27 0 0 1 37 80 Z" fill="url(#tb-mint)" />
+            <rect x="54.5" y="61.5" width="19" height="4.8" rx="2.4" fill="#F59E0B" />
+          </svg>
+          <span>Tabsule</span>
+        </div>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="btn-zh" class="active">简体中文</button>
+          <button type="button" id="btn-en">English</button>
+        </div>
+      </div>
+
+      <!-- ===================== ZH CONTENT ===================== -->
+      <main id="lang-zh">
+        <section class="hero">
+          <div class="pill">早鸟一次性买断 · 拒绝按月订阅</div>
+          <h1>放心关掉，都在这儿。<br />纯本地 · 终身有效</h1>
+          <p>
+            Tabsule 是基于 Rust + WebAssembly 核心引擎打造的零服务器标签页胶囊与会话管理器。核心功能永久免费；如果你想解锁更强的防丢回滚、加密备份与自动整理能力，支持早鸟低价一次买断。
+          </p>
+          <div class="trust-row">
+            <span>✓ 0 服务器 / 免登录</span>
+            <span>✓ 0 网络权限扩张</span>
+            <span>✓ 离线 Ed25519 签名验证</span>
+            <span>✓ 支持 Edge / Chrome</span>
+          </div>
+          <a class="cta-btn" href="#buy-zh">获取 Pro 早鸟激活码 · ¥19</a>
+        </section>
+
+        <section class="section">
+          <h2>免费承诺 vs Pro 终身买断</h2>
+          <p class="lead">对比 Toby（限 60 标签，约 $54/年）与 Workona（限 5 空间，$84/年），Tabsule 核心永远免费不限数量。</p>
+          <div class="grid-2">
+            <div class="plan">
+              <div class="plan-title">
+                <span>Free 免费版</span>
+              </div>
+              <div class="price">
+                <strong>¥0</strong>
+                <span class="note">永久免费</span>
+              </div>
+              <ul>
+                <li><span class="check">✓</span><span>无限标签页、无限会话、无限标签组</span></li>
+                <li><span class="check">✓</span><span>Rust WASM 万级标签 0.14ms 毫秒搜索</span></li>
+                <li><span class="check">✓</span><span>一键直收 + 5 秒撤销 + 保护固定/发声标签</span></li>
+                <li><span class="check">✓</span><span>OneTab / Toby / TSM / Session Buddy / 书签导入</span></li>
+                <li><span class="check">✓</span><span>时光机保留最近 3 个快照、回收站 7 天</span></li>
+                <li><span class="check">✓</span><span>本地目录 3 天轮转备份 + 最多 2 个文件夹</span></li>
+              </ul>
+            </div>
+
+            <div class="plan pro">
+              <div class="plan-title">
+                <span>Tabsule Pro</span>
+                <span class="badge-pro">早鸟买断</span>
+              </div>
+              <div class="price">
+                <strong>¥19</strong>
+                <span class="strike">¥39</span>
+                <span class="note">一次付费，无月费</span>
+              </div>
+              <ul>
+                <li><span class="check">✓</span><span>包含 Free 版全部永久免费能力</span></li>
+                <li><span class="check">✓</span><span><strong>100 个时光机 LZ4 快照</strong> + 快照 Diff 差异对比</span></li>
+                <li><span class="check">✓</span><span><strong>单个会话局部还原</strong>（不覆盖全库，零风险）</span></li>
+                <li><span class="check">✓</span><span><strong>365 天</strong> 回收站超长容灾保护</span></li>
+                <li><span class="check">✓</span><span><strong>AES-256-GCM 加密 .tabsule 备份包</strong> + 30 天目录轮转</span></li>
+                <li><span class="check">✓</span><span><strong>离线可搜索单文件 HTML 归档页</strong></span></li>
+                <li><span class="check">✓</span><span><strong>无限项目文件夹 + 本地自动归类规则</strong>（按域名/关键词）</span></li>
+                <li><span class="check">✓</span><span>后续所有纯本地 Pro 更新免费包含</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="buy-zh">
+          <h2>如何获取早鸟激活码（0 手续费直购）</h2>
+          <p class="lead">当前为冷启动早鸟阶段，扫码付款后由作者亲自签发你的专属 Ed25519 离线激活码（通常 10 分钟 ~ 数小时内回复）。</p>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div><strong>微信扫码支付 ¥19</strong><br />使用下方微信收款码，<strong>付款备注填写你的邮箱或微信号</strong>。</div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div><strong>联系领取激活码</strong><br />付款后将截图或备注发送至下方邮箱/微信，收到专属 <code>TABSULE-PRO.xxx.yyy</code>。</div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div><strong>纯本地离线激活</strong><br />打开 Tabsule 管理台 → 右上角「Pro 买断」→ 粘贴激活码，即刻解锁全部权益。</div>
+            </div>
+          </div>
+
+          <div class="qr-grid">
+            <div class="qr-card">
+              <strong>微信支付 · ¥19</strong>
+              <img src="./wechat-pay.jpg" alt="微信收款码" />
+              <div style="font-size: 12px; color: var(--muted);">扫码付款后请备注你的邮箱 / 微信号</div>
+            </div>
+          </div>
+
+          <div class="contact-box">
+            <strong>联系领码与售后：</strong><br />
+            邮箱：<code>2676064188@qq.com</code> · 微信：<code>z18569541646</code><br />
+            <span style="color: var(--muted); font-size: 12.5px;">
+              付款后若未及时收到回复请直接邮件/微信戳我，看到立刻发码（如需支付宝支付也可加微信联系）。
+            </span>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>常见问题与政策说明</h2>
+          <details open>
+            <summary>为什么是纯本地离线激活码？</summary>
+            <p>Tabsule 主打 0 服务器、0 登录、0 数据收集，甚至没有申请任何网站访问权限（无 host_permissions）。使用 Ed25519 离线签名码验证，既不用注册账号、也不需要连接任何验证服务器，断网同样永久有效。</p>
+          </details>
+          <details>
+            <summary>一个激活码可以在我自己的多台电脑上使用吗？</summary>
+            <p>可以。支持在你本人日常使用的多台电脑 / Edge & Chrome 浏览器上离线激活，请勿公开分享或转卖。</p>
+          </details>
+          <details>
+            <summary>以后退回 Free 版或重装浏览器怎么办？</summary>
+            <p>已有数据永久归你所有，绝不会因未激活或退回 Free 版而被删除；此前导出的加密 <code>.tabsule</code> 备份包在 Free 版下同样可以随时输入密码解密还原。妥善保存你的激活码邮件，重装浏览器后再次粘贴即可恢复 Pro。</p>
+          </details>
+          <details>
+            <summary>退款政策（Refund Policy）</summary>
+            <p>如激活后 7 天内觉得不符合预期或遇到无法解决的兼容性问题，随时邮件联系即可无条件全额退款。</p>
+          </details>
+        </section>
+      </main>
+
+      <!-- ===================== EN CONTENT ===================== -->
+      <main id="lang-en" class="hidden">
+        <section class="hero">
+          <div class="pill">Early-Bird Lifetime · No Subscriptions</div>
+          <h1>Close freely. Everything's safe.<br />Local-Only · Yours Forever</h1>
+          <p>
+            Tabsule is a zero-server tab &amp; session manager powered by Rust + WebAssembly. Its core features are free forever. Upgrade once with a lifetime license for deeper Time Machine protection, encrypted backups, and local auto-rules.
+          </p>
+          <div class="trust-row">
+            <span>✓ 0 Servers / No Login</span>
+            <span>✓ 0 Host Permissions</span>
+            <span>✓ Offline Ed25519 Verification</span>
+            <span>✓ Edge &amp; Chrome</span>
+          </div>
+          <a class="cta-btn" href="#buy-en">Get Pro Lifetime · $4.9 Early-Bird</a>
+        </section>
+
+        <section class="section">
+          <h2>Free Forever vs Pro Lifetime</h2>
+          <p class="lead">Unlike Toby (60-tab cap, ~$54/yr) or Workona (5-space cap, $84/yr), Tabsule never locks your tab count behind a subscription.</p>
+          <div class="grid-2">
+            <div class="plan">
+              <div class="plan-title">
+                <span>Free</span>
+              </div>
+              <div class="price">
+                <strong>$0</strong>
+                <span class="note">Free forever</span>
+              </div>
+              <ul>
+                <li><span class="check">✓</span><span>Unlimited tabs, sessions &amp; native tab groups</span></li>
+                <li><span class="check">✓</span><span>Sub-ms Rust WASM search (0.14ms for 10k tabs)</span></li>
+                <li><span class="check">✓</span><span>One-click capture + 5s undo + pinned/audible protection</span></li>
+                <li><span class="check">✓</span><span>OneTab / Toby / TSM / Session Buddy / Bookmarks import</span></li>
+                <li><span class="check">✓</span><span>3 Time Machine snapshots &amp; 7-day Recycle Bin</span></li>
+                <li><span class="check">✓</span><span>3-day local folder rotation &amp; up to 2 folders</span></li>
+              </ul>
+            </div>
+
+            <div class="plan pro">
+              <div class="plan-title">
+                <span>Tabsule Pro</span>
+                <span class="badge-pro">Early-Bird</span>
+              </div>
+              <div class="price">
+                <strong>$4.9</strong>
+                <span class="strike">$9.9</span>
+                <span class="note">One-time payment</span>
+              </div>
+              <ul>
+                <li><span class="check">✓</span><span>Everything in Free forever</span></li>
+                <li><span class="check">✓</span><span><strong>100 LZ4 Time Machine snapshots</strong> + Snapshot Diff</span></li>
+                <li><span class="check">✓</span><span><strong>Single-session partial restore</strong> without full rollback</span></li>
+                <li><span class="check">✓</span><span><strong>365-day</strong> extended Recycle Bin retention</span></li>
+                <li><span class="check">✓</span><span><strong>AES-256-GCM encrypted .tabsule backups</strong> + 30-day rotation</span></li>
+                <li><span class="check">✓</span><span><strong>Offline searchable single-file HTML archive</strong></span></li>
+                <li><span class="check">✓</span><span><strong>Unlimited folders + local domain/keyword auto-rules</strong></span></li>
+                <li><span class="check">✓</span><span>All future local-only Pro upgrades included free</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="buy-en">
+          <h2>How to Get Your License Key</h2>
+          <p class="lead">International automated checkout is coming soon. During early-bird launch, reach out via email to request a personal offline Ed25519 license key.</p>
+          <div class="contact-box">
+            <strong>Early-Bird Inquiries &amp; Support:</strong><br />
+            Email: <code>2676064188@qq.com</code><br />
+            <span style="color: var(--muted); font-size: 12.5px;">
+              Mention "Tabsule Pro" and we will send payment instructions and issue your offline <code>TABSULE-PRO.xxx.yyy</code> license key promptly.
+            </span>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>FAQ, Privacy &amp; Refund Policy</h2>
+          <details open>
+            <summary>How does offline license verification work?</summary>
+            <p>Tabsule verifies your license key 100% locally in your browser using an embedded Ed25519 public key — zero servers, zero login, zero tracking, and zero host permissions required.</p>
+          </details>
+          <details>
+            <summary>What happens to my data if I reinstall or revert to Free?</summary>
+            <p>Your saved tabs are never deleted or locked. Encrypted <code>.tabsule</code> backups can always be decrypted and restored on Free as well. Keep your license key safe to reactivate Pro anytime.</p>
+          </details>
+          <details>
+            <summary>Refund Policy</summary>
+            <p>Full, no-questions-asked refund within 7 days of purchase if Tabsule Pro does not meet your expectations. Simply email support with your license ID or order reference.</p>
+          </details>
+        </section>
+      </main>
+
+      <footer>
+        <div class="links">
+          <a href="https://kelsey-u.github.io/tabsule-privacy/" target="_blank" rel="noreferrer">Privacy Policy / 隐私政策</a>
+          <a href="mailto:2676064188@qq.com">Support / 联系作者</a>
+        </div>
+        <div>© 2026 Tabsule · 100% Local-First Browser Extension</div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var btnZh = document.getElementById('btn-zh');
+        var btnEn = document.getElementById('btn-en');
+        var mainZh = document.getElementById('lang-zh');
+        var mainEn = document.getElementById('lang-en');
+
+        function setLang(lang) {
+          var isZh = lang === 'zh';
+          mainZh.classList.toggle('hidden', !isZh);
+          mainEn.classList.toggle('hidden', isZh);
+          btnZh.classList.toggle('active', isZh);
+          btnEn.classList.toggle('active', !isZh);
+          document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+        }
+
+        btnZh.addEventListener('click', function () { setLang('zh'); });
+        btnEn.addEventListener('click', function () { setLang('en'); });
+
+        var navLang = (navigator.language || 'zh').toLowerCase();
+        setLang(navLang.startsWith('zh') ? 'zh' : 'en');
+      })();
+    </script>
+  </body>
+</html>
